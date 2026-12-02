@@ -1,3 +1,7 @@
+import { useMemo } from "react";
+import { dayOf, toEntries } from "../workload";
+import { summarize } from "../insights";
+
 import { daysLate, fmtDate, isActive, isIncomplete } from "../utils";
 
 export default function RingkasanGM({ tasks, today }) {
@@ -10,6 +14,7 @@ export default function RingkasanGM({ tasks, today }) {
   const max = Math.max(1, ...perDiv.map((x) => x.n));
   const incomplete = tasks.filter(isIncomplete).length;
   const noPic = tasks.filter((t) => t.pic.length === 0).length;
+  const st = useMemo(() => summarize(toEntries(tasks), dayOf(today)), [tasks, today]);
 
   return (
     <>
@@ -19,8 +24,16 @@ export default function RingkasanGM({ tasks, today }) {
       <div className="cards four">
         <div className="card"><span className="muted">Tugas aktif</span><b>{active.length}</b><small className="muted">dari {tasks.length} tugas di {divisions.length} divisi</small></div>
         <div className="card warnbox"><span className="muted">Lewat deadline</span><b className="amber">{late}</b><small className="muted">dari {active.length} tugas aktif</small></div>
-        <div className="card"><span className="muted">Konflik aktif</span><b>–</b><small className="muted">tersedia di Sprint 2</small></div>
-        <div className="card"><span className="muted">Anggota beban tinggi</span><b>–</b><small className="muted">menunggu batas yang disepakati IRIS</small></div>
+        <div className="card">
+  <span>Konflik aktif</span>
+  <b style={st.konflik ? { color: "var(--today)" } : undefined}>{st.konflik}</b>
+  <span>{st.konflik ? "perlu ditangani, lihat tab Konflik" : "tidak ada jadwal bertumpuk"}</span>
+</div>
+        <div className="card">
+  <span>Anggota beban tinggi</span>
+  <b>{st.tinggi}</b>
+  <span>batas ≥ {st.high} tugas per minggu</span>
+</div>
       </div>
 
       <div className="twocol">

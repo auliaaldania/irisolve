@@ -6,6 +6,7 @@ import TugasSaya from "./pages/TugasSaya";
 import RingkasanGM from "./pages/RingkasanGM";
 import BebanKerja from "./pages/BebanKerja";
 import Konflik from "./pages/Konflik";
+import WhatIf from "./pages/WhatIf";
 import ImportDialog from "./components/ImportDialog";
 import ThemeToggle from "./components/ThemeToggle";
 import { dayOf, findConflicts, toEntries } from "./workload";
@@ -14,21 +15,11 @@ import "./pages.css";
 const TABS = [
   { id: "timeline", label: "Timeline" },
   { id: "tugas-saya", label: "Tugas saya" },
-  { id: "beban-kerja", label: "Beban kerja", badge: "Sprint 2" },
-  { id: "konflik", label: "Konflik", badge: "Sprint 2" },
-  { id: "what-if", label: "What-if", badge: "Sprint 2–3" },
+  { id: "beban-kerja", label: "Beban kerja" },
+  { id: "konflik", label: "Konflik" },
+  { id: "what-if", label: "What-if" },
   { id: "ringkasan-gm", label: "Ringkasan GM" },
 ];
-const PLACEHOLDERS = ["what-if"];
-
-function Placeholder({ label, badge }) {
-  return (
-    <>
-      <h1>{label}</h1>
-      <div className="state">Halaman ini tersedia di {badge || "sprint berikutnya"}.</div>
-    </>
-  );
-}
 
 const roleLabel = (u) =>
   u.role === "gm" ? "General Manager" : u.role === "koordinator" ? `Koordinator ${u.division}` : `${u.picName ?? "Staff"} · ${u.division}`;
@@ -82,8 +73,7 @@ export default function App() {
   const signOut = () => { apiLogout(); setTasks([]); setSession(null); };
 
   let body;
-  if (PLACEHOLDERS.includes(active.id)) body = <Placeholder label={active.label} badge={active.badge} />;
-  else if (error)
+  if (error)
     body = (
       <div className="state error">
         <p>{error}. Cek apakah backend sudah jalan atau alamat API sudah benar.</p>
@@ -96,6 +86,7 @@ export default function App() {
   else if (active.id === "tugas-saya") body = <TugasSaya tasks={tasks} today={today} user={session.user} />;
   else if (active.id === "beban-kerja") body = <BebanKerja tasks={tasks} today={today} lastImport={lastImport} />;
   else if (active.id === "konflik") body = <Konflik tasks={tasks} today={today} lastImport={lastImport} onGoTimeline={() => setTab("timeline")} />;
+  else if (active.id === "what-if") body = <WhatIf tasks={tasks} today={today} />;
   else body = <RingkasanGM tasks={tasks} today={today} />;
 
   return (
@@ -105,7 +96,6 @@ export default function App() {
         {tabs.map((t) => (
           <button key={t.id} className={`navbtn ${active.id === t.id ? "active" : ""}`} onClick={() => setTab(t.id)}>
             {t.label}
-            {t.badge && <span className="navbadge">{t.badge}</span>}
             {t.id === "konflik" && conflictCount > 0 && <span className="conflictbadge">{conflictCount}</span>}
           </button>
         ))}
