@@ -8,6 +8,7 @@ export default function MobileTugasSaya({ tasks, today, user }) {
   const pics = [...new Set(rows.flatMap((r) => r.pic))].sort();
   const own = user?.picName;
   const [pic, setPic] = useState("");
+  const who = own || pic || pics[0] || "";
 
   const mine = rows
     .filter((r) => r.pic.includes(who))
