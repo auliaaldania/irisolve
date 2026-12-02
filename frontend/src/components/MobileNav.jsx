@@ -1,11 +1,42 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 
 const ICON = { timeline: "▦", "tugas-saya": "☑", "beban-kerja": "▥", konflik: "⚠", "what-if": "◈", "ringkasan-gm": "▣" };
 
 export default function MobileNav({ tabs, active, onSelect, conflictCount, roleText, onSignOut }) {
   const [open, setOpen] = useState(false);
-  const pick = (id) => { onSelect(id); setOpen(false); window.scrollTo(0, 0); };
+  const toTop = useRef(false); // true kalau menu ditutup karena memilih halaman baru
+
+  // kunci scroll halaman selama menu terbuka, lalu kembalikan posisinya
+  useEffect(() => {
+    if (!open) return undefined;
+    const y = window.scrollY;
+    const b = document.body;
+    const prev = { position: b.style.position, top: b.style.top, width: b.style.width, overflow: b.style.overflow };
+    b.style.position = "fixed";
+    b.style.top = `-${y}px`;
+    b.style.width = "100%";
+    b.style.overflow = "hidden";
+
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      b.style.position = prev.position;
+      b.style.top = prev.top;
+      b.style.width = prev.width;
+      b.style.overflow = prev.overflow;
+      window.scrollTo(0, toTop.current ? 0 : y);
+      toTop.current = false;
+    };
+  }, [open]);
+
+  const pick = (id) => {
+    toTop.current = true;
+    onSelect(id);
+    setOpen(false);
+  };
 
   return (
     <>
@@ -23,7 +54,7 @@ export default function MobileNav({ tabs, active, onSelect, conflictCount, roleT
 
       {open && (
         <div className="m-overlay" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="m-drawer" role="dialog" aria-label="Menu">
+          <div className="m-drawer" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="m-drawer-head">
               <span className="m-logo">IRISolve</span>
               <button className="m-ib" onClick={() => setOpen(false)} aria-label="Tutup menu">

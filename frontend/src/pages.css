@@ -320,3 +320,21 @@ select.control {
   .wl-table th:first-child, .wl-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); width: 96px; }
   .loginwrap { padding-inline: 0; }
 }
+
+/* menu mobile terkunci ke tinggi layar yang terlihat */
+.m-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+.m-drawer {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
